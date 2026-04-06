@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator - 计算器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.app{width:320px;}
+.display{background:#1e293b;border-radius:12px;padding:20px;margin-bottom:16px;text-align:right;}
+.display .expr{font-size:14px;color:#64748b;height:20px;overflow:hidden;}
+.display .result{font-size:2.5em;font-weight:600;color:#e2e8f0;margin-top:8px;overflow:hidden;}
+.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.btn{padding:20px;border:none;border-radius:8px;cursor:pointer;font-size:1.2em;font-weight:500;transition:all 0.1s;}
+.btn:active{transform:scale(0.95);}
+.btn-num{background:#1e293b;color:#e2e8f0;}
+.btn-num:hover{background:#334155;}
+.btn-op{background:#334155;color:#f59e0b;}
+.btn-op:hover{background:#475569;}
+.btn-func{background:#475569;color:#e2e8f0;}
+.btn-func:hover{background:#64748b;}
+.btn-eq{background:#f59e0b;color:#000;}
+.btn-eq:hover{background:#d97706;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="buttons">
+    <button class="btn btn-func" onclick="clearAll()">C</button>
+    <button class="btn btn-func" onclick="backspace()">⌫</button>
+    <button class="btn btn-func" onclick="percent()">%</button>
+    <button class="btn btn-op" onclick="op('/')">÷</button>
+    <button class="btn btn-num" onclick="num('7')">7</button>
+    <button class="btn btn-num" onclick="num('8')">8</button>
+    <button class="btn btn-num" onclick="num('9')">9</button>
+    <button class="btn btn-op" onclick="op('*')">×</button>
+    <button class="btn btn-num" onclick="num('4')">4</button>
+    <button class="btn btn-num" onclick="num('5')">5</button>
+    <button class="btn btn-num" onclick="num('6')">6</button>
+    <button class="btn btn-op" onclick="op('-')">−</button>
+    <button class="btn btn-num" onclick="num('1')">1</button>
+    <button class="btn btn-num" onclick="num('2')">2</button>
+    <button class="btn btn-num" onclick="num('3')">3</button>
+    <button class="btn btn-op" onclick="op('+')">+</button>
+    <button class="btn btn-func" onclick="negate()">±</button>
+    <button class="btn btn-num" onclick="num('0')">0</button>
+    <button class="btn btn-num" onclick="decimal()">.</button>
+    <button class="btn btn-eq" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+let expression = '';
+let current = '0';
+let newNumber = true;
+
+function update() {
+  document.getElementById('expr').textContent = expression;
+  document.getElementById('result').textContent = current;
+}
+
+function num(n) {
+  if (newNumber) {
+    current = n;
+    newNumber = false;
+  } else {
+    current = current === '0' ? n : current + n;
+  }
+  update();
+}
+
+function op(o) {
+  expression += current + ' ' + o + ' ';
+  newNumber = true;
+  update();
+}
+
+function decimal() {
+  if (newNumber) {
+    current = '0.';
+    newNumber = false;
+  } else if (!current.includes('.')) {
+    current += '.';
+  }
+  update();
+}
+
+function negate() {
+  current = String(-parseFloat(current));
+  update();
+}
+
+function percent() {
+  current = String(parseFloat(current) / 100);
+  update();
+}
+
+function clearAll() {
+  expression = '';
+  current = '0';
+  newNumber = true;
+  update();
+}
+
+function backspace() {
+  if (current.length > 1) {
+    current = current.slice(0, -1);
+  } else {
+    current = '0';
+    newNumber = true;
+  }
+  update();
+}
+
+function calculate() {
+  try {
+    const fullExpr = expression + current;
+    const result = eval(fullExpr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'));
+    current = String(parseFloat(result.toFixed(10)));
+    expression = '';
+    newNumber = true;
+    update();
+  } catch {
+    current = 'Error';
+    update();
+  }
+}
+
+update();
+</script>
+</body>
+</html>
